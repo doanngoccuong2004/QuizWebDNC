@@ -1,0 +1,33 @@
+@page
+@model ExternalLoginModel
+@{
+    ViewData["Title"] = "Đăng nhập bằng Google";
+}
+
+<div class="register-container">
+    <div class="register-card">
+        <div class="register-header">
+            <h1><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập bằng @Model.ProviderDisplayName</h1>
+            <p>Liên kết tài khoản @Model.ProviderDisplayName của bạn</p>
+        </div>
+        <div class="register-body">
+            <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+            <p class="text-info">
+                Bạn đã xác thực thành công với <strong>@Model.ProviderDisplayName</strong>.
+                Vui lòng nhập tên đăng nhập để hoàn tất đăng ký.
+            </p>
+            <form asp-page-handler="Confirmation" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.UserName" class="form-control" autocomplete="username" placeholder="Tên đăng nhập" />
+                    <label asp-for="Input.UserName">Tên đăng nhập</label>
+                    <span asp-validation-for="Input.UserName" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-register">Đăng ký</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

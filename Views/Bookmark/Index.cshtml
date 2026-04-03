@@ -1,0 +1,288 @@
+﻿@model QuizWeb_TrioForce.ViewModels.BookMark.BookMarkViewModel
+@{
+    ViewData["Title"] = "Bộ sưu tập của tôi";
+}
+
+<link rel="stylesheet" href="~/css/bookmark.css" asp-append-version="true" />
+
+<div class="bookmark-hero py-4">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="page-icon">
+                    <i class="fas fa-bookmark"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-1">Bộ sưu tập của tôi</h2>
+                    <p class="text-muted mb-0">Quản lý câu hỏi đã đánh dấu và bộ câu hỏi của bạn</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Marked Questions Section -->
+        <div class="section-wrapper mb-5">
+            <div class="section-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="section-icon bg-warning-soft">
+                        <i class="fas fa-star text-warning"></i>
+                    </div>
+                    <h4 class="mb-0 fw-semibold">Câu hỏi đã đánh dấu</h4>
+                </div>
+                @if (Model.MarkedQuestionList.Any())
+                {
+                    <span class="badge bg-warning text-dark">@Model.MarkedQuestionList.Count câu hỏi</span>
+                }
+            </div>
+
+            @if (Model.MarkedQuestionList.Any())
+            {
+                <div class="questions-list">
+                    @foreach (var bm in Model.MarkedQuestionList)
+                    {
+                        <div class="question-card">
+                            <div class="question-content">
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="bookmark-toggle">
+                                        <input type="checkbox" class="save-question-checkbox" id="save-@bm.QuestionId" data-question-id="@bm.QuestionId" checked />
+                                        <label for="save-@bm.QuestionId" class="bookmark-image-label"></label>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="question-text mb-2">@bm.QuestionText</h6>
+                                        <div class="question-meta">
+                                            <span class="meta-item">
+                                                <i class="far fa-clock"></i>
+                                                @bm.MarkedTime.ToString("dd/MM/yyyy HH:mm")
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="question-actions">
+                                <button class="btn btn-sm btn-outline-primary view-detail"
+                                        data-question="@bm.QuestionText"
+                                        data-time="@bm.MarkedTime.ToString("g")"
+                                        data-answer="@bm.AnswerTrue">
+                                    <i class="fas fa-eye me-1"></i> Xem chi tiết
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h6 class="text-muted mb-1">Chưa có câu hỏi nào</h6>
+                    <p class="text-muted small mb-0">Đánh dấu các câu hỏi quan trọng khi làm quiz</p>
+                </div>
+            }
+        </div>
+
+        <!-- In Progress Question Sets Section -->
+        <div class="section-wrapper mb-5">
+            <div class="section-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="section-icon bg-info-soft">
+                        <i class="fas fa-clock text-info"></i>
+                    </div>
+                    <h4 class="mb-0 fw-semibold">Bộ câu hỏi đang làm</h4>
+                </div>
+                @if (Model.ProgressQuestionSetList.Any())
+                {
+                    <span class="badge bg-info">@Model.ProgressQuestionSetList.Count bộ</span>
+                }
+            </div>
+
+            @if (Model.ProgressQuestionSetList.Any())
+            {
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                    @foreach (var pqs in Model.ProgressQuestionSetList)
+                    {
+                        var badgeClass = pqs.IsCompleted ? "bg-success" : "bg-warning";
+                        var progressClass = pqs.IsCompleted ? "bg-success" : "bg-info";
+                        var buttonClass = pqs.IsCompleted ? "btn-outline-success" : "btn-primary";
+                        var statusIcon = pqs.IsCompleted ? "fa-check-circle" : "fa-play-circle";
+                        var actionIcon = pqs.IsCompleted ? "fa-redo" : "fa-play";
+
+                        <div class="col">
+                            <div class="quiz-set-card">
+
+                                <!-- Badge trạng thái -->
+                                <div class="card-badge @badgeClass">
+                                    <i class="fas @statusIcon me-1"></i>
+                                    @(pqs.IsCompleted ? "Đã hoàn thành" : "Đang làm")
+                                </div>
+
+                                <h5 class="card-title">@pqs.QSetName</h5>
+
+                                <p class="card-author">
+                                    <i class="fas fa-user-circle me-1"></i> @pqs.AuthorName
+                                </p>
+
+                                <!-- Progress -->
+                                <div class="progress-info mb-3">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="text-muted small">Tiến độ</span>
+                                        <span class="fw-semibold">@pqs.QuestionCount/@pqs.TotalQuestions</span>
+                                    </div>
+
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar @progressClass"
+                                             role="progressbar"
+                                             style="width: @((double)pqs.QuestionCount / pqs.TotalQuestions * 100)%;">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Footer -->
+                                <div class="card-footer-custom">
+                                    <small class="text-muted">
+                                        <i class="far fa-clock me-1"></i>
+                                        @(pqs.CompletedAt?.ToString("dd/MM/yyyy") ?? pqs.LastUpdated.ToString("dd/MM/yyyy"))
+                                    </small>
+
+                                    <a asp-controller="Quiz"
+                                       asp-action="ResumeProgress"
+                                       asp-route-QSetId="@pqs.QSetId"
+                                       class="btn btn-sm @buttonClass text-decoration-none">
+                                        <i class="fas @actionIcon me-1"></i>
+                                        @(pqs.IsCompleted ? "Chơi lại" : "Tiếp tục")
+                                    </a>
+                                </div>
+
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            else
+            {
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h6 class="text-muted mb-1">Chưa có bộ câu hỏi nào</h6>
+                    <p class="text-muted small mb-0">Bắt đầu làm quiz để xem tiến độ tại đây</p>
+                </div>
+            }
+        </div>
+
+        <!-- Created Question Sets Section -->
+        <div class="section-wrapper">
+            <div class="section-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="section-icon bg-success-soft">
+                        <i class="fas fa-plus-circle text-success"></i>
+                    </div>
+                    <h4 class="mb-0 fw-semibold">Bộ câu hỏi đã tạo</h4>
+                </div>
+                @if (Model.CreatedQuestionList.Any())
+                {
+                    <span class="badge bg-success">@Model.CreatedQuestionList.Count bộ</span>
+                }
+            </div>
+
+            @if (Model.CreatedQuestionList.Any())
+            {
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                    @foreach (var cqs in Model.CreatedQuestionList)
+                    {
+                        <div class="col">
+                            <div class="quiz-set-card">
+                                <div class="card-badge bg-success text-white">
+                                    <small class="">
+                                        <i class="far fa-calendar me-1"></i>
+                                        @cqs.CreatedTime.ToString("dd/MM/yyyy")
+                                    </small>
+                                </div>
+                                <h5 class="card-title">@cqs.QSetName</h5>
+                                <p class="card-description">@cqs.Description</p>
+                                <div class="card-tags mb-3">
+                                    <span class="tag tag-category">
+                                        <i class="fas fa-folder me-1"></i> @cqs.CategoryName
+                                    </span>
+                                    <span class="tag tag-level">
+                                        <i class="fas fa-signal me-1"></i> @cqs.LevelName
+                                    </span>
+                                </div>
+                                <div class="card-footer-custom justify-content-around btn-actions-group">
+                                    
+                                    @* <div class="btn-group"> *@
+                                        <a asp-controller="Quiz" asp-action="Edit" asp-route-QSetId="@cqs.QSetId" class="btn-primary p-1 px-5 rounded-3" title="Chỉnh sửa">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    <a class="remove-created-question-set btn-danger p-1 px-5 rounded-3" id="remove-@cqs.QSetId" data-question-set-id="@cqs.QSetId" title="Xóa">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    @* </div> *@
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <h6 class="text-muted mb-1">Chưa tạo bộ câu hỏi nào</h6>
+                    <p class="text-muted small mb-3">Tạo bộ câu hỏi của riêng bạn và chia sẻ với mọi người</p>
+                    <a asp-controller="Quiz" asp-action="Create" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i> Tạo bộ câu hỏi mới
+                    </a>
+                </div>
+            }
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Question Detail Modal -->
+<div class="modal fade" id="questionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-semibold">
+                    <i class="fas fa-info-circle text-primary me-2"></i>Chi tiết câu hỏi
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="fw-semibold text-dark mb-2">
+                        <i class="fas fa-question-circle text-primary me-1"></i> Câu hỏi:
+                    </label>
+                    <p class="ms-4" id="modalQuestionText"></p>
+                </div>
+                <div class="mb-3">
+                    <label class="fw-semibold text-dark mb-2">
+                        <i class="far fa-clock text-info me-1"></i> Thời gian đánh dấu:
+                    </label>
+                    <p class="ms-4" id="modalMarkedTime"></p>
+                </div>
+                <div>
+                    <label class="fw-semibold text-dark mb-2">
+                        <i class="fas fa-check-circle text-success me-1"></i> Đáp án đúng:
+                    </label>
+                    <p class="ms-4 text-success fw-semibold" id="modalAnswerTrue"></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+@Html.AntiForgeryToken()
+@section Scripts {
+    <script src="js/bookmark.js" asp-append-version="true"></script>
+}

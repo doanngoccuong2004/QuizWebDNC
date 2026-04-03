@@ -1,0 +1,93 @@
+﻿
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="register-container">
+    <div class="register-card">
+        <div class="register-header">
+            <h1><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập</h1>
+            <p>Chào mừng bạn trở lại QuizWeb TrioForce</p>
+        </div>
+        <div class="register-body">
+            <div class="row">
+                <div class="col-lg-7">
+                    <div class="form-section">
+                        <h2>Đăng nhập bằng tài khoản</h2>
+                        <form id="account" method="post">
+                            <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+                            
+                            <div class="form-floating">
+                                <input asp-for="Input.UserName" class="form-control" autocomplete="username" aria-required="true" placeholder="nguyenvana" />
+                                <label asp-for="Input.UserName">Tên đăng nhập</label>
+                                <span asp-validation-for="Input.UserName" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="form-floating">
+                                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
+                                <label asp-for="Input.Password">Mật khẩu</label>
+                                <span asp-validation-for="Input.Password" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="checkbox mb-3">
+                                <label asp-for="Input.RememberMe" class="form-label">
+                                    <input class="form-check-input" asp-for="Input.RememberMe" />
+                                    @Html.DisplayNameFor(m => m.Input.RememberMe)
+                                </label>
+                            </div>
+                            
+                            <button id="login-submit" type="submit" class="btn btn-register">Đăng nhập</button>
+                            
+                            <div class="login-links mt-3">
+                                <p>
+                                    <a id="forgot-password" asp-page="./ForgotPassword">Quên mật khẩu?</a>
+                                </p>
+                                <p>
+                                    <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Bạn chưa có tài khoản? Hãy đăng ký nào!!</a>
+                                </p>
+                               
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="col-lg-5">
+                    <div class="external-login-section">
+                        <h3>Đăng nhập bằng tài khoản khác</h3>
+                        @{
+                            if ((Model.ExternalLogins?.Count ?? 0) == 0)
+                            {
+                                <p>Chưa có phương thức đăng nhập ngoài nào được cấu hình.</p>
+                            }
+                            else
+                            {
+                                <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
+                                    <div class="social-login-buttons">
+                                        @foreach (var provider in Model.ExternalLogins!)
+                                        {
+                                            if (provider.Name == "Google")
+                                            {
+                                                <button type="submit" name="provider" value="@provider.Name" class="social-btn google" title="Đăng nhập bằng Google">
+                                                    <img src="~/assets/login_register/google.png" />
+                                                    <span>Google</span>
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" name="provider" value="@provider.Name" class="btn btn-external" title="Đăng nhập bằng @provider.DisplayName">
+                                                    @provider.DisplayName
+                                                </button>
+                                            }
+                                        }
+                                    </div>
+                                </form>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,346 @@
+@model QuizWeb_TrioForce.ViewModels.QuestionSet.UpdateQuestionSetViewModel
+@{
+    ViewData["Title"] = "Chỉnh sửa bộ câu hỏi";
+}
+
+<link rel="stylesheet" href="~/css/create-quiz.css" asp-append-version="true" />
+
+<div class="create-quiz-hero py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Hero Header -->
+                <div class="hero-header mb-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="hero-icon">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <div>
+                            <h2 class="fw-bold mb-1" style="color: #1e293b;">Chỉnh sửa bộ câu hỏi</h2>
+                            <p class="text-muted mb-0">Cập nhật và hoàn thiện kiến thức của bạn</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="editForm" asp-action="Edit" method="post" novalidate>
+                    <input type="hidden" asp-for="QSetId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 fade-in-up"></div>
+
+                    <!-- Quiz Information Card -->
+                    <div class="card info-card shadow-sm border-0 rounded-4 mb-4">
+                        <div class="card-header bg-white border-bottom py-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="section-icon bg-primary-soft">
+                                    <i class="fas fa-info-circle text-primary"></i>
+                                </div>
+                                <h5 class="mb-0 fw-semibold">Thông tin cơ bản</h5>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label asp-for="QSetName" class="form-label fw-semibold text-dark mb-2">
+                                        Tên bộ câu hỏi
+                                    </label>
+                                    <input asp-for="QSetName" class="form-control form-control-lg" placeholder="VD: Lịch sử Việt Nam" />
+                                    <span asp-validation-for="QSetName" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Description" class="form-label fw-semibold text-dark mb-2">
+                                        <i class="fas fa-align-left text-primary me-1"></i> Mô tả
+                                    </label>
+                                    <input asp-for="Description" class="form-control form-control-lg" placeholder="Mô tả ngắn về bộ câu hỏi" />
+                                    <span asp-validation-for="Description" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="LevelId" class="form-label fw-semibold text-dark mb-2">
+                                        <i class="fas fa-signal text-warning me-1"></i> Mức độ
+                                    </label>
+                                    <select asp-for="LevelId" class="form-select form-select-lg">
+                                        <option value="">Chọn mức độ</option>
+                                        @foreach (var level in Model.Levels)
+                                        {
+                                            <option value="@level.Value">@level.Text</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="LevelId" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="CategoryId" class="form-label fw-semibold text-dark mb-2">
+                                        <i class="fas fa-folder text-success me-1"></i> Chủ đề
+                                    </label>
+                                    <select asp-for="CategoryId" class="form-select form-select-lg">
+                                        <option value="">Chọn chủ đề</option>
+                                        @foreach (var cate in Model.Categories)
+                                        {
+                                            <option value="@cate.Value">@cate.Text</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questions Card -->
+                    <div class="card questions-card shadow-sm border-0 rounded-4 mb-4">
+                        <div class="card-header bg-white border-bottom py-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="section-icon bg-success-soft">
+                                        <i class="fas fa-question-circle text-success"></i>
+                                    </div>
+                                    <h5 class="mb-0 fw-semibold">Danh sách câu hỏi</h5>
+                                </div>
+                                <button type="button" class="btn btn-primary px-4" onclick="addQuestion()">
+                                    <i class="fas fa-plus me-2"></i>Thêm câu hỏi
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body p-4" id="questionsContainer">
+                            <!-- Questions will be dynamically added here -->
+                            <div class="empty-state text-center py-5" id="no-questions-placeholder" style="display: none;">
+                                <div class="empty-icon mb-3">
+                                    <i class="fas fa-clipboard-list"></i>
+                                </div>
+                                <h6 class="text-muted mb-1">Chưa có câu hỏi</h6>
+                                <p class="text-muted small mb-0">Nhấn "Thêm câu hỏi" để bắt đầu tạo bộ câu hỏi</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-end gap-3 mt-4">
+                        <a asp-action="Index" class="btn btn-light btn-lg px-4">
+                            <i class="fas fa-times me-2"></i>Hủy
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="fas fa-check me-2"></i>Cập nhật bộ câu hỏi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- TEMPLATES (Hidden from view) -->
+<template id="questionTemplate">
+    <div class="question-item card shadow-sm border-0 rounded-3 mb-3" data-question-index="">
+        <div class="card-header bg-light border-bottom d-flex justify-content-between align-items-center py-3">
+            <div class="d-flex align-items-center gap-2">
+                <div class="question-badge">
+                    <span class="question-number"></span>
+                </div>
+                <strong class="text-dark">Câu hỏi <span class="question-number"></span></strong>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeQuestion(this)">
+                <i class="fas fa-trash-alt"></i>
+            </button>
+        </div>
+        <div class="card-body p-4">
+            <input type="hidden" name="Questions[QINDEX].QuestionId" value="" class="question-id-input" />
+            <div class="mb-4">
+                <label class="form-label fw-semibold text-dark mb-2">
+                    <i class="fas fa-pen text-primary me-1"></i> Nội dung câu hỏi
+                </label>
+                <textarea name="Questions[QINDEX].QuestionText" class="form-control" rows="2" required placeholder="Nhập nội dung câu hỏi..."></textarea>
+            </div>
+            <div>
+                <label class="form-label fw-semibold text-dark mb-2">
+                    <i class="fas fa-list-ul text-success me-1"></i> Các đáp án
+                    <small class="text-muted">(đánh dấu đáp án đúng)</small>
+                </label>
+                <div class="answer-items mb-3">
+                    <!-- Answers will be dynamically added here -->
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addAnswer(this)">
+                    <i class="fas fa-plus me-1"></i> Thêm đáp án
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
+
+<template id="answerTemplate">
+    <div class="answer-item mb-2">
+        <div class="input-group input-group-lg">
+            <input type="hidden" name="Questions[QINDEX].Answers[AINDEX].AnswerId" value="" class="answer-id-input" />
+            <span class="input-group-text bg-white">
+                <input type="checkbox" name="Questions[QINDEX].Answers[AINDEX].IsCorrect" value="true" class="form-check-input is-correct-checkbox" />
+            </span>
+            <input type="text" name="Questions[QINDEX].Answers[AINDEX].AnswerText" class="form-control" placeholder="Nhập đáp án..." required />
+            <button type="button" class="btn btn-outline-danger" onclick="removeAnswer(this)">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+</template>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <script>
+        let questionIndex = 0;
+
+        // Load existing questions from Model
+        let existingQuestions = @Html.Raw(Json.Serialize(Model.Questions));
+
+        function addQuestion(questionData = null){
+            const template = document.getElementById('questionTemplate');
+            const clone = template.content.cloneNode(true);
+
+            const questionDiv = clone.querySelector('.question-item');
+            questionDiv.setAttribute('data-question-index', questionIndex);
+            questionDiv.querySelectorAll('.question-number').forEach(el => {
+                el.textContent = questionIndex + 1;
+            });
+
+            const inputs = clone.querySelectorAll('[name*="QINDEX"]');
+            inputs.forEach(input => {
+                input.name = input.name.replace('QINDEX', questionIndex);
+            });
+
+            if (questionData?.questionId != null) {
+                clone.querySelector('.question-id-input').value = questionData.questionId;
+            }
+
+            if (questionData?.questionText != null) {
+                clone.querySelector('textarea').value = questionData.questionText;
+            }
+
+            const answerContainer = clone.querySelector('.answer-items');
+
+            // Load existing answers or create 2 default empty answers
+            if (questionData && questionData.answers && questionData.answers.length > 0) {
+                questionData.answers.forEach((answer, index) => {
+                    const answerHtml = createAnswer(questionIndex, index, answer);
+                    answerContainer.insertAdjacentHTML('beforeend', answerHtml);
+                });
+            } else {
+                for(let i = 0; i < 2; i++){
+                    const answerHtml = createAnswer(questionIndex, i);
+                    answerContainer.insertAdjacentHTML('beforeend', answerHtml);
+                }
+            }
+
+            document.getElementById('questionsContainer').appendChild(clone);
+            questionIndex++;
+            updateQuestionNumbers();
+        }
+
+        function createAnswer(qIndex, aIndex, answerData = null){
+            const template = document.getElementById('answerTemplate');
+            const clone = template.content.cloneNode(true);
+            const div = document.createElement('div');
+            div.appendChild(clone);
+
+            let html = div.innerHTML;
+            html = html.replace(/QINDEX/g, qIndex);
+            html = html.replace(/AINDEX/g, aIndex);
+
+            // Create a temporary element to modify the HTML
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = html;
+
+            const idInput = tempDiv.querySelector('.answer-id-input');
+            if (idInput && answerData?.answerId != null) {
+                const v = String(answerData.answerId);
+                idInput.value = v;
+                idInput.setAttribute('value', v); // quan trọng khi return innerHTML
+            }
+
+            const textInput = tempDiv.querySelector('input[type="text"]');
+            if (textInput && answerData?.answerText != null) {
+                const v = String(answerData.answerText);
+                textInput.value = v;
+                textInput.setAttribute('value', v);
+            }
+
+            const cb = tempDiv.querySelector('.is-correct-checkbox');
+            if (cb && typeof answerData?.isCorrect === 'boolean') {
+                cb.checked = answerData.isCorrect;
+
+                // quan trọng: serialize ra HTML phải có checked attribute
+                if (answerData.isCorrect) cb.setAttribute('checked', 'checked');
+                else cb.removeAttribute('checked');
+            }
+
+            return tempDiv.innerHTML;
+        }
+
+        function addAnswer(button){
+            const questionDiv = button.closest('.question-item');
+            const qIndex = questionDiv.getAttribute('data-question-index');
+            const answerItems = questionDiv.querySelector('.answer-items')
+            const currentAnswerCount = answerItems.querySelectorAll('.answer-item').length;
+
+            const answerHtml = createAnswer(qIndex, currentAnswerCount);
+            answerItems.insertAdjacentHTML('beforeend', answerHtml);
+        }
+
+        function removeQuestion(button){
+            button.closest('.question-item').remove();
+            updateQuestionNumbers();
+        }
+
+        function removeAnswer(button){
+            const answerItem = button.closest('.answer-items');
+            if (answerItem.querySelectorAll('.answer-item').length > 2){
+                button.closest('.answer-item').remove();
+            } else {
+                alert('Một câu hỏi phải có ít nhất 2 đáp án!');
+            }
+        }
+
+        function updateQuestionNumbers(){
+            const questionItems = document.querySelectorAll('#questionsContainer .question-item');
+            const placeholder = document.getElementById('no-questions-placeholder');
+
+            if (questionItems.length === 0) {
+                if(placeholder) placeholder.style.display = 'block';
+            } else {
+                if(placeholder) placeholder.style.display = 'none';
+            }
+
+            questionItems.forEach((item, index) => {
+                item.querySelectorAll('.question-number').forEach(el => {
+                    el.textContent = index + 1;
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function(){
+            // Load existing questions from the model
+            if (existingQuestions && existingQuestions.length > 0) {
+                existingQuestions.forEach(question => {
+                    addQuestion(question);
+                });
+            } else {
+                // Add one empty question if no existing questions
+                addQuestion();
+            }
+        });
+
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            document.querySelectorAll('.is-correct-checkbox').forEach(checkbox => {
+                const container = checkbox.closest('.input-group');
+                const answerText = container.querySelector('input[name*="AnswerText"]');
+                const name = answerText.name;
+
+                const match = name.match(/Questions\[(\d+)\]\.Answers\[(\d+)\]/);
+                if(match){
+                    const qIndex = match[1];
+                    const aIndex = match[2];
+
+                    const hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = `Questions[${qIndex}].Answers[${aIndex}].IsCorrect`;
+                    hiddenInput.value = checkbox.checked ? 'true' : 'false';
+
+                    container.appendChild(hiddenInput);
+                }
+            });
+        });
+    </script>
+}
